@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ product.product_name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 16mm 15mm 16mm 15mm;
+            @bottom-right {
+                content: "Стр. " counter(page) " из " counter(pages);
+                font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                font-size: 9pt;
+                color: #64748b;
+            }
+            @bottom-left {
+                content: "Карточка товара • {{ product.sku_or_model }} • {{ generated_at }}";
+                font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+                font-size: 9pt;
+                color: #64748b;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            background-color: #ffffff;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            line-height: 1.48;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+
+        .top-banner {
+            background: linear-gradient(135deg, #111827 0%, #312e81 100%);
+            color: #ffffff;
+            padding: 18px 22px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .badge-row {
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #e0e7ff;
+            font-size: 8.5pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .top-banner h1 {
+            margin: 0 0 6px 0;
+            font-size: 17pt;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .tagline {
+            margin: 0;
+            font-size: 10.5pt;
+            color: #c7d2fe;
+            font-style: italic;
+        }
+
+        .hero-grid {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            margin-bottom: 16px;
+        }
+
+        .hero-image-col {
+            display: table-cell;
+            width: 44%;
+            vertical-align: top;
+            padding-right: 14px;
+        }
+
+        .hero-info-col {
+            display: table-cell;
+            width: 56%;
+            vertical-align: top;
+        }
+
+        .image-frame {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: #f8fafc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .image-frame img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .price-card {
+            background-color: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+
+        .price-label {
+            font-size: 8.5pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #4338ca;
+            margin-bottom: 2px;
+        }
+
+        .price-value {
+            font-size: 16pt;
+            font-weight: 800;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+
+        .availability {
+            font-size: 9pt;
+            color: #3730a3;
+        }
+
+        .short-desc-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .short-desc-box h3 {
+            margin: 0 0 6px 0;
+            font-size: 10.5pt;
+            color: #0f172a;
+        }
+
+        .section {
+            margin-bottom: 15px;
+            page-break-inside: auto;
+        }
+
+        .section-title {
+            font-size: 11.5pt;
+            font-weight: 700;
+            color: #1e1b4b;
+            border-left: 4px solid #4f46e5;
+            padding-left: 10px;
+            margin: 0 0 9px 0;
+        }
+
+        ul.feature-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        ul.feature-list li {
+            margin-bottom: 4px;
+            color: #334155;
+        }
+
+        table.specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.5pt;
+        }
+
+        table.specs-table th,
+        table.specs-table td {
+            padding: 7px 10px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.specs-table th {
+            width: 38%;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        table.specs-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .two-col {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .col {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            padding-right: 7px;
+        }
+
+        .col:last-child {
+            padding-right: 0;
+            padding-left: 7px;
+        }
+
+        .info-panel {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 11px 13px;
+        }
+
+        .info-panel h3 {
+            margin: 0 0 6px 0;
+            font-size: 10pt;
+            color: #312e81;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-banner">
+        <div class="badge-row">
+            <span class="badge">Карточка товара</span>
+            <span class="badge">{{ product.category }}</span>
+            <span class="badge">Артикул: {{ product.sku_or_model }}</span>
+        </div>
+        <h1>{{ product.product_name }}</h1>
+        <p class="tagline">{{ product.tagline }}</p>
+    </div>
+
+    <div class="hero-grid">
+        <div class="hero-image-col">
+            <div class="image-frame">
+                {% if image_data_uri %}
+                <img src="{{ image_data_uri }}" alt="{{ product.product_name }}">
+                {% else %}
+                <p style="padding: 40px 10px; color: #64748b;">Изображение товара недоступно</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-info-col">
+            <div class="price-card">
+                <div class="price-label">Рекомендуемая цена</div>
+                <div class="price-value">{{ product.price }}</div>
+                <div class="availability"><strong>Наличие и поставка:</strong> {{ product.availability_and_delivery }}</div>
+            </div>
+
+            <div class="short-desc-box">
+                <h3>Краткое описание</h3>
+                <div>{{ product.short_description }}</div>
+            </div>
+
+            <div class="short-desc-box" style="margin-bottom: 0;">
+                <h3>Ключевые преимущества</h3>
+                <ul class="feature-list">
+                    {% for feature in product.key_features %}
+                    <li>{{ feature }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">Подробное описание товара</h2>
+        <div class="short-desc-box">
+            {{ product.detailed_description }}
+        </div>
+    </div>
+
+    {% if product.specifications %}
+    <div class="section">
+        <h2 class="section-title">Технические характеристики</h2>
+        <table class="specs-table">
+            <tbody>
+                {% for spec in product.specifications %}
+                <tr>
+                    <th>{{ spec.name }}</th>
+                    <td>{{ spec.value }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="section">
+        <div class="two-col">
+            <div class="col">
+                <div class="info-panel">
+                    <h3>Комплектация</h3>
+                    <ul class="feature-list">
+                        {% for item in product.package_contents %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col">
+                <div class="info-panel">
+                    <h3>Целевая аудитория и применение</h3>
+                    <p style="margin: 0 0 8px 0;">{{ product.target_audience }}</p>
+                    <h3>Гарантия и уход</h3>
+                    <p style="margin: 0;">{{ product.warranty_and_care }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
